@@ -1,64 +1,135 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect, useState } from "react";
+import { NewspaperMasthead } from "@/components/NewspaperMasthead";
+import { HeadlineMarquee } from "@/components/HeadlineMarquee";
+import { CameraCapture } from "@/components/CameraCapture";
+import { PersonaSelector } from "@/components/PersonaSelector";
+import { LoadingTheatrics } from "@/components/LoadingTheatrics";
+import { CritiqueDisplay } from "@/components/CritiqueDisplay";
+import { KonamiCode } from "@/components/easter-eggs/KonamiCode";
+import { TabTitleWatcher } from "@/components/easter-eggs/TabTitleWatcher";
+import { ConcernedFriend } from "@/components/easter-eggs/ConcernedFriend";
+import { LoveDetector } from "@/components/easter-eggs/LoveDetector";
+import { Announcer } from "@/components/Announcer";
+import type { AnalyzeResponse, Critique, PersonaId, SpecialCase } from "@/types";
+import { DEFAULT_PERSONA } from "@/lib/personas";
+import { markEggFound, saveCritique } from "@/lib/storage";
+import { playShutter } from "@/lib/sounds";
+
+const SPECIAL_TO_EGG: Record<NonNullable<SpecialCase>, Parameters<typeof markEggFound>[0]> =
+  {
+    banana: "banana",
+    pizza: "pizza",
+    michelin: "michelin",
+    money: "money",
+    person: "person",
+    wall: "wall",
+  };
+
+export default function Page() {
+  const [persona, setPersona] = useState<PersonaId>(DEFAULT_PERSONA);
+  const [pending, setPending] = useState(false);
+  const [critique, setCritique] = useState<Critique | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [unlockSignal, setUnlockSignal] = useState(0);
+  const [ragebotActive, setRagebotActive] = useState(false);
+  const [konamiFlash, setKonamiFlash] = useState(false);
+  const [count, setCount] = useState(0);
+
+  const onCapture = async (dataUrl: string) => {
+    playShutter();
+    setError(null);
+    setCritique(null);
+    setPending(true);
+    try {
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imageDataUrl: dataUrl, persona }),
+      });
+      const data = (await res.json()) as AnalyzeResponse;
+      if (!data.ok) {
+        setError(data.error);
+      } else {
+        setCritique(data.critique);
+        saveCritique(data.critique);
+        setCount((c) => c + 1);
+        if (data.critique.specialCase) {
+          markEggFound(SPECIAL_TO_EGG[data.critique.specialCase]);
+        }
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Network error.");
+    } finally {
+      setPending(false);
+    }
+  };
+
+  // Trigger one-time tilt animation when critique lands
+  useEffect(() => {
+    if (!critique) return;
+    document.documentElement.classList.add("verdict-drop");
+    const t = setTimeout(
+      () => document.documentElement.classList.remove("verdict-drop"),
+      700,
+    );
+    return () => clearTimeout(t);
+  }, [critique]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className={ragebotActive ? "ragebot-mode" : ""}>
+      <KonamiCode
+        onUnlock={() => {
+          setUnlockSignal((s) => s + 1);
+          setRagebotActive(true);
+          setKonamiFlash(true);
+          setTimeout(() => setRagebotActive(false), 4000);
+          setTimeout(() => setKonamiFlash(false), 1400);
+        }}
+      />
+      <TabTitleWatcher />
+      <ConcernedFriend critiqueCount={count} />
+      <LoveDetector />
+      <Announcer />
+      {konamiFlash && <div className="konami-flash" aria-hidden />}
+
+      <div className="breaking-ribbon py-1 text-center text-[10px] uppercase no-print">
+        Breaking · Le Pathétique · break the norm · BearHacks 2026
+      </div>
+
+      <main className="mx-auto max-w-5xl px-4 pb-24">
+        <NewspaperMasthead />
+        <HeadlineMarquee />
+
+        <div className="mt-8 space-y-6">
+          <PersonaSelector
+            value={persona}
+            onChange={setPersona}
+            unlockSignal={unlockSignal}
+          />
+          <CameraCapture onCapture={onCapture} disabled={pending} />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+
+        <section className="mt-10">
+          {pending && <LoadingTheatrics />}
+          {error && !pending && (
+            <div className="border-2 border-[var(--ink-red)] bg-[var(--paper)] p-4 font-serif text-[var(--ink-red)]">
+              <p className="text-xs uppercase tracking-widest">Erratum</p>
+              <p className="mt-1">{error}</p>
+            </div>
+          )}
+          {critique && !pending && <CritiqueDisplay critique={critique} />}
+          {!critique && !pending && !error && (
+            <div className="mt-6 border-y border-black/30 py-10 text-center font-serif italic text-black/60">
+              No tragedy submitted. The presses await.
+            </div>
+          )}
+        </section>
+
+        <footer className="mt-16 border-t-2 border-black pt-4 text-center font-serif text-[10px] uppercase tracking-[0.3em] text-black/60">
+          Le Pathétique · BearHacks 2026 · “Break the Norm”
+        </footer>
       </main>
     </div>
   );

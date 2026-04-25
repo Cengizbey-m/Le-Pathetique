@@ -1,26 +1,179 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f5efe1;
+  --paper-deep: #ece3cf;
+  --ink: #141414;
+  --ink-red: #8e1a1a;
+  --font-serif: "Playfair Display", "Times New Roman", Georgia, serif;
+  --font-mono: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--paper);
+  color: var(--ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(0, 0, 0, 0.04) 0, transparent 60%),
+    radial-gradient(circle at 80% 70%, rgba(0, 0, 0, 0.04) 0, transparent 60%),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0,
+      transparent 3px,
+      rgba(0, 0, 0, 0.015) 3px,
+      rgba(0, 0, 0, 0.015) 4px
+    );
+}
+
+/* Custom tiny-fork cursor for the whole page (intentionally weird).
+   Bear mode overrides this at runtime. */
+body {
+  cursor:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'><text y='14' font-size='14'>🍴</text></svg>")
+      4 4,
+    auto;
+}
+
+::selection {
+  background: var(--ink-red);
+  color: var(--paper);
+}
+
+/* Marquee scroll */
+.marquee {
+  display: inline-block;
+  animation: scroll-x 50s linear infinite;
+}
+@keyframes scroll-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Loading bar (used by LoadingTheatrics) */
+.bar {
+  width: 0%;
+  animation: fill 1.4s ease-in-out infinite;
+}
+@keyframes fill {
+  0% { width: 0%; }
+  60% { width: 90%; }
+  100% { width: 100%; }
+}
+
+/* Bear mode bounce */
+@keyframes bear-bounce {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-8px) rotate(4deg); }
+}
+
+/* Ragebot mode — page tilts permanently when active */
+.ragebot-mode {
+  animation: ragebot-shake 0.45s steps(2) infinite;
+}
+@keyframes ragebot-shake {
+  0% { transform: rotate(-0.6deg) translateX(-2px); }
+  50% { transform: rotate(0.6deg) translateX(2px); }
+  100% { transform: rotate(-0.6deg) translateX(-2px); }
+}
+
+/* Verdict drop — page tilts once when result arrives */
+.verdict-drop {
+  animation: verdict-tilt 0.6s ease-out;
+}
+@keyframes verdict-tilt {
+  0% { transform: rotate(-1.5deg) translateY(-8px); }
+  100% { transform: rotate(0deg) translateY(0); }
+}
+
+/* Konami flash — full-screen red overlay pulse on Ragebot unlock */
+.konami-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: var(--ink-red);
+  mix-blend-mode: multiply;
+  animation: konami-pulse 1.4s ease-out forwards;
+}
+@keyframes konami-pulse {
+  0% { opacity: 0; }
+  10% { opacity: 0.55; }
+  100% { opacity: 0; }
+}
+
+/* Announcer — full-screen-ish card that pops in for easter-egg messages */
+.announcer-card {
+  animation:
+    announcer-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1.2) both,
+    announcer-jiggle 0.6s ease-in-out 0.35s both;
+}
+@keyframes announcer-in {
+  0% { opacity: 0; transform: scale(0.85) rotate(-3deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-1deg); }
+}
+@keyframes announcer-jiggle {
+  0%, 100% { transform: scale(1) rotate(-1deg); }
+  25% { transform: scale(1.02) rotate(0.5deg); }
+  75% { transform: scale(0.99) rotate(-1.5deg); }
+}
+
+/* "Breaking" ribbon — diagonal red banner above the masthead */
+.breaking-ribbon {
+  background: var(--ink-red);
+  color: var(--paper);
+  letter-spacing: 0.3em;
+  font-weight: 700;
+  position: relative;
+  overflow: hidden;
+}
+.breaking-ribbon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent 0 8px,
+    rgba(255, 255, 255, 0.08) 8px 16px
+  );
+  pointer-events: none;
+}
+
+/* Subtle paper-grain card */
+.paper-card {
+  background: var(--paper);
+  background-image:
+    radial-gradient(circle at 30% 20%, rgba(0, 0, 0, 0.03) 0, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(0, 0, 0, 0.04) 0, transparent 50%);
+}
+
+/* Underline links the newspaper way */
+a:not(.no-underline) {
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+/* Print: clean newspaper printout for /print or screenshots */
+@media print {
+  body {
+    background: white;
+    cursor: auto;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .ragebot-mode {
+    animation: none;
+  }
 }
