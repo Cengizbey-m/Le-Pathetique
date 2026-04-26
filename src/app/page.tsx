@@ -98,37 +98,42 @@ export default function Page() {
         Breaking · Le Pathétique · break the norm · BearHacks 2026
       </div>
 
-      <main className="mx-auto max-w-5xl px-4 pb-24">
-        <NewspaperMasthead />
-        <HeadlineMarquee />
+      <main className="mx-auto max-w-5xl px-4 pb-24 sm:px-6">
+        <div className="no-print">
+          <NewspaperMasthead />
+          <HeadlineMarquee />
 
-        <div className="mt-8 space-y-6">
-          <PersonaSelector
-            value={persona}
-            onChange={setPersona}
-            unlockSignal={unlockSignal}
-          />
-          <CameraCapture onCapture={onCapture} disabled={pending} />
+          <div className="mt-8 space-y-6">
+            <PersonaSelector
+              value={persona}
+              onChange={setPersona}
+              unlockSignal={unlockSignal}
+            />
+            <CameraCapture onCapture={onCapture} disabled={pending} />
+          </div>
         </div>
 
         <section className="mt-10">
           {pending && <LoadingTheatrics />}
           {error && !pending && (
-            <div className="border-2 border-[var(--ink-red)] bg-[var(--paper)] p-4 font-serif text-[var(--ink-red)]">
+            <div
+              role="alert"
+              className="border-2 border-[var(--ink-red)] bg-[var(--paper)] p-4 font-serif text-[var(--ink-red)]"
+            >
               <p className="text-xs uppercase tracking-widest">Erratum</p>
               <p className="mt-1">{error}</p>
             </div>
           )}
           {critique && !pending && <CritiqueDisplay critique={critique} />}
           {!critique && !pending && !error && (
-            <div className="mt-6 border-y border-black/30 py-10 text-center font-serif italic text-black/60">
+            <div className="mt-6 border-y border-black/30 py-10 text-center font-serif italic text-black/60 no-print">
               No tragedy submitted. The presses await.
             </div>
           )}
         </section>
 
-        <footer className="mt-16 border-t-2 border-black pt-4 text-center font-serif text-[10px] uppercase tracking-[0.3em] text-black/60">
-          Le Pathétique · BearHacks 2026 · “Break the Norm”
+        <footer className="mt-16 border-t-2 border-black pt-4 text-center font-serif text-[10px] uppercase tracking-[0.3em] text-black/60 no-print">
+          Le Pathétique · BearHacks 2026 · &ldquo;Break the Norm&rdquo;
         </footer>
       </main>
     </div>

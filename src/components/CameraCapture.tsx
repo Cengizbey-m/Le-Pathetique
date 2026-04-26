@@ -53,27 +53,29 @@ export function CameraCapture({
       }}
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
-      className={`relative border-2 border-dashed border-black/60 bg-[var(--paper)] p-8 text-center transition ${
+      className={`relative border-2 border-dashed border-black/60 bg-[var(--paper)] p-6 text-center transition sm:p-8 ${
         dragging ? "scale-[1.01] border-black bg-white" : ""
       } ${disabled ? "pointer-events-none opacity-50" : ""}`}
     >
-      <p className="font-serif text-2xl uppercase tracking-widest">
+      <p className="font-serif text-xl uppercase tracking-widest sm:text-2xl">
         Submit your tragedy
       </p>
       <p className="mt-1 text-sm italic text-black/70">
         drop a photo here, or
       </p>
 
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+      <div className="mt-4 flex w-full flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <button
+          type="button"
           onClick={() => cameraInput.current?.click()}
-          className="border-2 border-black bg-black px-4 py-2 text-xs uppercase tracking-widest text-[var(--paper)] hover:bg-[var(--ink-red)]"
+          className="min-h-[44px] border-2 border-black bg-black px-4 py-2 text-xs uppercase tracking-widest text-[var(--paper)] hover:bg-[var(--ink-red)]"
         >
           📸 Take photo
         </button>
         <button
+          type="button"
           onClick={() => fileInput.current?.click()}
-          className="border-2 border-black bg-[var(--paper)] px-4 py-2 text-xs uppercase tracking-widest hover:bg-black hover:text-[var(--paper)]"
+          className="min-h-[44px] border-2 border-black bg-[var(--paper)] px-4 py-2 text-xs uppercase tracking-widest hover:bg-black hover:text-[var(--paper)]"
         >
           📁 Upload from device
         </button>

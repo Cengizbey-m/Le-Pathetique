@@ -21,6 +21,50 @@ html,
 body {
   background: var(--paper);
   color: var(--ink);
+  /* Belt-and-suspenders against horizontal overflow on tiny phones. */
+  overflow-x: hidden;
+  overflow-wrap: break-word;
+}
+
+/* Long French words / persona names should soft-wrap rather than escape boxes. */
+h1, h2, h3, h4, h5, h6, p, span, button, li {
+  overflow-wrap: anywhere;
+}
+
+/* Responsive masthead title — never wraps, always fits the viewport. */
+.masthead-title {
+  font-size: clamp(2.5rem, 11vw, 6.5rem);
+  line-height: 0.95;
+}
+
+/* Drop cap that scales with viewport. */
+.verdict-prose {
+  font-size: clamp(1rem, 1.6vw, 1.125rem);
+  line-height: 1.65;
+}
+.verdict-prose::first-letter {
+  float: left;
+  font-family: var(--font-serif);
+  font-weight: 900;
+  font-size: clamp(3.5rem, 8vw, 5rem);
+  line-height: 0.85;
+  margin: 0.05em 0.5rem 0 0;
+  color: var(--ink);
+}
+
+/* Brutalist focus ring matching the aesthetic. */
+:focus-visible {
+  outline: 3px solid var(--ink-red);
+  outline-offset: 2px;
+}
+
+/* Respect reduced-motion only for decorative jitter — keep marquee + branding. */
+@media (prefers-reduced-motion: reduce) {
+  .ragebot-mode,
+  .konami-flash,
+  .announcer-card {
+    animation: none !important;
+  }
 }
 
 body {
@@ -164,16 +208,81 @@ a:not(.no-underline) {
   text-decoration-thickness: 1px;
 }
 
-/* Print: clean newspaper printout for /print or screenshots */
+/* Print: clean newspaper printout — only the critique + recipes hit paper. */
 @media print {
-  body {
-    background: white;
-    cursor: auto;
+  @page {
+    margin: 1.4cm;
   }
-  .no-print {
+  html,
+  body {
+    background: white !important;
+    cursor: auto !important;
+    color: #000 !important;
+  }
+  body {
+    background-image: none !important;
+  }
+  .no-print,
+  .breaking-ribbon,
+  .marquee,
+  .konami-flash {
     display: none !important;
   }
   .ragebot-mode {
-    animation: none;
+    animation: none !important;
+    transform: none !important;
   }
+  /* Kill animations + reset transforms so nothing prints rotated/translated */
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  /* Print-only minimal masthead (hidden on screen, shown on paper) */
+  .print-only {
+    display: block !important;
+  }
+  /* Drop the page-tilt rotate so the printout is square */
+  .verdict-drop {
+    animation: none !important;
+    transform: none !important;
+  }
+  /* Verdict drop-cap reads better at print scale */
+  .verdict-prose {
+    column-count: 2;
+    column-gap: 1.5rem;
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+  /* Recipes lay out as a clean 3-up grid on the printed page */
+  .recipes-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.75rem !important;
+    page-break-inside: avoid;
+  }
+  .recipes-grid > * {
+    page-break-inside: avoid;
+  }
+  /* Photo: smaller and untilted on paper */
+  .polaroid {
+    transform: none !important;
+    rotate: 0deg !important;
+    box-shadow: none !important;
+    border-width: 6px !important;
+    max-width: 240px !important;
+  }
+  /* Headings stay tight on paper */
+  h1,
+  h2,
+  h3,
+  h4 {
+    page-break-after: avoid;
+  }
+}
+
+/* The print-only masthead is hidden on screen by default. */
+.print-only {
+  display: none;
 }

@@ -71,7 +71,7 @@ export function NewspaperMasthead() {
         onTouchStart={startPress}
         onTouchEnd={endPress}
         onContextMenu={(e) => e.preventDefault()}
-        className="mt-3 cursor-pointer select-none text-center font-serif text-6xl font-black tracking-tight md:text-8xl"
+        className="masthead-title mt-3 cursor-pointer select-none text-center font-serif font-black tracking-tight"
         style={{ fontFamily: "var(--font-serif)" }}
         title={
           logoClicks >= 1
